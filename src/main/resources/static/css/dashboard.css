@@ -34,7 +34,7 @@ body {
     padding: 28px 32px;
     border-radius: 28px;
     background: linear-gradient(135deg, rgba(31, 122, 76, 0.9), rgba(69, 131, 88, 0.82));
-    color: #f8f7f0;
+    color: #000000;
     box-shadow: var(--shadow);
 }
 
@@ -369,7 +369,7 @@ thead {
     padding: 12px 14px;
     border-radius: 16px;
     background: rgba(180, 65, 47, 0.12);
-    color: #8d2f24;
+    color: #6b1f15;
 }
 
 .empty-state {

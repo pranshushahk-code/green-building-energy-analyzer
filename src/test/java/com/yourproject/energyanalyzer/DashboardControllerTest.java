@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 
+import org.hamcrest.Matcher;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -38,13 +40,15 @@ class DashboardControllerTest {
     @Test
     void loadsDashboardPage() throws Exception {
         when(buildingService.getBuildingSummaries()).thenReturn(List.of(new BuildingSummaryView(1L, "Green Tower", 2, 1, 15.0, 26.4, -11.4)));
+        @SuppressWarnings("unchecked")
+        Matcher<Object> buildingSummaryMatcher = (Matcher<Object>) (Matcher<?>) hasSize(1);
 
         mockMvc.perform(get("/"))
             .andExpect(status().isOk())
             .andExpect(view().name("dashboard"))
             .andExpect(model().attributeExists("buildingForm"))
             .andExpect(model().attributeExists("billingForm"))
-            .andExpect(model().attribute("buildingSummaries", hasSize(1)));
+            .andExpect(model().attribute("buildingSummaries", buildingSummaryMatcher));
     }
 
     @Test

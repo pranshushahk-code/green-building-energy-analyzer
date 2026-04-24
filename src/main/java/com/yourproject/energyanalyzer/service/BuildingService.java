@@ -1,6 +1,7 @@
 package com.yourproject.energyanalyzer.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +35,7 @@ public class BuildingService {
     }
 
     @Transactional
+    @SuppressWarnings("null")
     public Building createBuildingProfile(BuildingProfileInput input) {
         validate(input);
 
@@ -94,10 +96,13 @@ public class BuildingService {
     }
 
     public Building getBuildingProfile(Long id) {
+        Objects.requireNonNull(id, "Building id must not be null");
         Building building = buildingRepository.findById(id)
             .orElseThrow(() -> new BuildingNotFoundException(id));
-        building.getAppliances().size();
-        building.getSolarPanels().size();
+        @SuppressWarnings("unused")
+        int applianceCount = building.getAppliances().size();
+        @SuppressWarnings("unused")
+        int solarPanelCount = building.getSolarPanels().size();
         return building;
     }
 
@@ -160,6 +165,7 @@ public class BuildingService {
 
     @Transactional
     public void deleteBuildingProfile(Long id) {
+        Objects.requireNonNull(id, "Building id must not be null");
         if (!buildingRepository.existsById(id)) {
             throw new BuildingNotFoundException(id);
         }
