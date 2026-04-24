@@ -1,0 +1,5 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.compile.nullAnalysis.mode": "automatic",
+    "sonarlint.pathToNodeExecutable": "C:\\Program Files\\nodejs\\node.exe"
+}

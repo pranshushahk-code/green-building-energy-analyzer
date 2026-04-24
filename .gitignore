@@ -1,0 +1,34 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Java and Maven build output
+target/
+*.class
+*.log
+
+# Spring Boot local data
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE metadata
+.idea/
+.settings/
+.classpath
+.project
+
+# VS Code workspace files
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# GitHub generated upgrade artifacts
+.github/java-upgrade/
+
+# Maven Wrapper must remain tracked
+!mvnw
+!mvnw.cmd
+!.mvn/

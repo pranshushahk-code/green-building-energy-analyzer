@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Building Energy Analyzer</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <script defer th:src="@{/js/dashboard.js}"></script>
+</head>
+<body>
+<main class="page-shell">
+    <section class="hero">
+        <p class="eyebrow">Green Building Energy Analyzer</p>
+        <h1>Model building energy performance with a local Spring dashboard.</h1>
+        <p class="hero-copy">
+            Create a building profile, preview tiered energy pricing, and inspect how appliance demand compares with solar generation.
+        </p>
+    </section>
+
+    <section class="layout-grid">
+        <div class="panel form-panel">
+            <div class="panel-heading">
+                <h2>Create Building Profile</h2>
+                <p>Seed the capstone with a realistic building, appliance load, and solar setup.</p>
+            </div>
+
+            <div class="flash-message" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="error-banner" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/buildings}" th:object="${buildingForm}" method="post" class="profile-form">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="section-title-row">
+                    <h3 th:text="${buildingForm.id != null} ? 'Edit Building Profile' : 'Create Building Profile'">Create Building Profile</h3>
+                    <a class="text-link" th:if="${buildingForm.id != null}" th:href="@{/}">Clear form</a>
+                </div>
+
+                <label>
+                    <span>Building name</span>
+                    <input type="text" th:field="*{name}" placeholder="Innovation Center">
+                    <small class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+                </label>
+
+                <section class="form-section">
+                    <div class="section-title-row">
+                        <h3>Appliances</h3>
+                        <span>Starter rows with add/remove controls</span>
+                    </div>
+
+                    <div id="applianceRows">
+                        <div class="row-grid dynamic-row" th:each="appliance, stat : *{appliances}">
+                            <label>
+                                <span>Name</span>
+                                <input type="text" th:field="*{appliances[__${stat.index}__].name}" placeholder="HVAC">
+                                <small class="error" th:if="${#fields.hasErrors('appliances[' + stat.index + '].name')}" th:errors="*{appliances[__${stat.index}__].name}"></small>
+                            </label>
+                            <label>
+                                <span>Wattage</span>
+                                <input type="number" step="0.1" th:field="*{appliances[__${stat.index}__].wattage}" placeholder="1500">
+                                <small class="error" th:if="${#fields.hasErrors('appliances[' + stat.index + '].wattage')}" th:errors="*{appliances[__${stat.index}__].wattage}"></small>
+                            </label>
+                            <label>
+                                <span>Hours/day</span>
+                                <input type="number" step="0.1" th:field="*{appliances[__${stat.index}__].dailyUsageHours}" placeholder="8">
+                                <small class="error" th:if="${#fields.hasErrors('appliances[' + stat.index + '].dailyUsageHours')}" th:errors="*{appliances[__${stat.index}__].dailyUsageHours}"></small>
+                            </label>
+                            <button type="button" class="row-action remove-row" data-target="applianceRows">Remove</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="secondary-button add-row" data-kind="appliance" data-target="applianceRows">Add appliance row</button>
+                </section>
+
+                <section class="form-section">
+                    <div class="section-title-row">
+                        <h3>Solar Panels</h3>
+                        <span>Starter rows with add/remove controls</span>
+                    </div>
+
+                    <div id="solarRows">
+                        <div class="row-grid solar-grid dynamic-row" th:each="solarPanel, stat : *{solarPanels}">
+                            <label>
+                                <span>Name</span>
+                                <input type="text" th:field="*{solarPanels[__${stat.index}__].name}" placeholder="Roof Array">
+                                <small class="error" th:if="${#fields.hasErrors('solarPanels[' + stat.index + '].name')}" th:errors="*{solarPanels[__${stat.index}__].name}"></small>
+                            </label>
+                            <label>
+                                <span>Panels</span>
+                                <input type="number" th:field="*{solarPanels[__${stat.index}__].numberOfPanels}" placeholder="12">
+                                <small class="error" th:if="${#fields.hasErrors('solarPanels[' + stat.index + '].numberOfPanels')}" th:errors="*{solarPanels[__${stat.index}__].numberOfPanels}"></small>
+                            </label>
+                            <label>
+                                <span>Watt/panel</span>
+                                <input type="number" step="0.1" th:field="*{solarPanels[__${stat.index}__].wattagePerPanel}" placeholder="400">
+                                <small class="error" th:if="${#fields.hasErrors('solarPanels[' + stat.index + '].wattagePerPanel')}" th:errors="*{solarPanels[__${stat.index}__].wattagePerPanel}"></small>
+                            </label>
+                            <label>
+                                <span>Sunlight hours</span>
+                                <input type="number" step="0.1" th:field="*{solarPanels[__${stat.index}__].effectiveSunlightHours}" placeholder="5.5">
+                                <small class="error" th:if="${#fields.hasErrors('solarPanels[' + stat.index + '].effectiveSunlightHours')}" th:errors="*{solarPanels[__${stat.index}__].effectiveSunlightHours}"></small>
+                            </label>
+                            <button type="button" class="row-action remove-row" data-target="solarRows">Remove</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="secondary-button add-row" data-kind="solar" data-target="solarRows">Add solar row</button>
+                </section>
+
+                <button type="submit" class="primary-button" th:text="${buildingForm.id != null} ? 'Update profile' : 'Save profile'">Save profile</button>
+            </form>
+
+            <template id="appliance-row-template">
+                <div class="row-grid dynamic-row">
+                    <label>
+                        <span>Name</span>
+                        <input type="text" name="appliances[__index__].name" placeholder="HVAC">
+                    </label>
+                    <label>
+                        <span>Wattage</span>
+                        <input type="number" step="0.1" name="appliances[__index__].wattage" placeholder="1500">
+                    </label>
+                    <label>
+                        <span>Hours/day</span>
+                        <input type="number" step="0.1" name="appliances[__index__].dailyUsageHours" placeholder="8">
+                    </label>
+                    <button type="button" class="row-action remove-row" data-target="applianceRows">Remove</button>
+                </div>
+            </template>
+
+            <template id="solar-row-template">
+                <div class="row-grid solar-grid dynamic-row">
+                    <label>
+                        <span>Name</span>
+                        <input type="text" name="solarPanels[__index__].name" placeholder="Roof Array">
+                    </label>
+                    <label>
+                        <span>Panels</span>
+                        <input type="number" name="solarPanels[__index__].numberOfPanels" placeholder="12">
+                    </label>
+                    <label>
+                        <span>Watt/panel</span>
+                        <input type="number" step="0.1" name="solarPanels[__index__].wattagePerPanel" placeholder="400">
+                    </label>
+                    <label>
+                        <span>Sunlight hours</span>
+                        <input type="number" step="0.1" name="solarPanels[__index__].effectiveSunlightHours" value="5.0" placeholder="5.5">
+                    </label>
+                    <button type="button" class="row-action remove-row" data-target="solarRows">Remove</button>
+                </div>
+            </template>
+        </div>
+
+        <div class="panel summary-panel">
+            <div class="panel-heading">
+                <h2>Saved Profiles</h2>
+                <p>Select a building to inspect its current energy balance and billing projection.</p>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(buildingSummaries)}">
+                No buildings saved yet. Create one from the form to populate the dashboard.
+            </div>
+
+            <div class="building-list" th:if="${not #lists.isEmpty(buildingSummaries)}">
+                <a class="building-card" th:each="building : ${buildingSummaries}" th:href="@{/buildings/{id}(id=${building.id()})}">
+                    <div>
+                        <h3 th:text="${building.name()}">Building</h3>
+                        <p th:text="${building.applianceCount()} + ' appliances | ' + ${building.solarPanelCount()} + ' solar groups'">Counts</p>
+                    </div>
+                    <div class="building-card-side">
+                        <strong th:text="${#numbers.formatDecimal(building.netDailyEnergyKWh(), 1, 2)} + ' kWh/day net'">0.00</strong>
+                        <div class="card-actions">
+                            <a class="text-link" th:href="@{/(editId=${building.id()})}">Edit</a>
+                            <form th:action="@{/buildings/{id}/delete(id=${building.id()})}" method="post" class="inline-form">
+                                <button type="submit" class="text-button danger-button">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="detail-view" th:if="${selectedBuilding != null}">
+                <div class="detail-header">
+                    <div>
+                        <p class="eyebrow">Selected Profile</p>
+                        <h2 th:text="${selectedBuilding.name()}">Building Name</h2>
+                    </div>
+                    <p class="status-pill" th:text="${selectedBuilding.energyStatus()}">Balanced energy profile</p>
+                </div>
+
+                <div class="metric-grid">
+                    <article class="metric-card">
+                        <span>Daily consumption</span>
+                        <strong th:text="${#numbers.formatDecimal(selectedBuilding.totalDailyConsumptionKWh(), 1, 2)} + ' kWh'">0.00</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Daily production</span>
+                        <strong th:text="${#numbers.formatDecimal(selectedBuilding.totalDailyProductionKWh(), 1, 2)} + ' kWh'">0.00</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Net daily energy</span>
+                        <strong th:text="${#numbers.formatDecimal(selectedBuilding.netDailyEnergyKWh(), 1, 2)} + ' kWh'">0.00</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Projected monthly demand</span>
+                        <strong th:text="${#numbers.formatDecimal(selectedBuilding.estimatedMonthlyConsumptionKWh(), 1, 2)} + ' kWh'">0.00</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Projected monthly bill</span>
+                        <strong th:text="'$' + ${#numbers.formatDecimal(selectedBuilding.projectedMonthlyBill(), 1, 2)}">$0.00</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Solar coverage</span>
+                        <strong th:text="${#numbers.formatDecimal(selectedBuilding.solarCoveragePercent(), 1, 2)} + '%'">0%</strong>
+                    </article>
+                    <article class="metric-card">
+                        <span>Estimated carbon reduction</span>
+                        <strong th:text="${#numbers.formatDecimal(selectedBuilding.estimatedMonthlyCarbonReductionKg(), 1, 2)} + ' kg/month'">0.00</strong>
+                    </article>
+                </div>
+
+                <section class="billing-panel">
+                    <div class="section-title-row">
+                        <h3>Billing Preview</h3>
+                        <span>Adjust the tiered pricing model without changing saved building data</span>
+                    </div>
+
+                    <form th:action="@{/buildings/{id}/billing-preview(id=${selectedBuilding.id()})}" th:object="${billingForm}" method="post" class="billing-form">
+                        <div class="row-grid billing-grid">
+                            <label>
+                                <span>Tier 1 threshold</span>
+                                <input type="number" step="0.1" th:field="*{tier1Threshold}">
+                            </label>
+                            <label>
+                                <span>Tier 1 rate</span>
+                                <input type="number" step="0.01" th:field="*{tier1Rate}">
+                            </label>
+                            <label>
+                                <span>Tier 2 threshold</span>
+                                <input type="number" step="0.1" th:field="*{tier2Threshold}">
+                            </label>
+                            <label>
+                                <span>Tier 2 rate</span>
+                                <input type="number" step="0.01" th:field="*{tier2Rate}">
+                            </label>
+                            <label>
+                                <span>Tier 3 rate</span>
+                                <input type="number" step="0.01" th:field="*{tier3Rate}">
+                            </label>
+                        </div>
+                        <button type="submit" class="secondary-button">Recalculate bill</button>
+                        <small class="error" th:if="${#fields.hasErrors('tier2Threshold')}" th:errors="*{tier2Threshold}"></small>
+                    </form>
+                </section>
+
+                <section class="energy-balance-panel">
+                    <div class="section-title-row">
+                        <h3>Energy Balance</h3>
+                        <span>Daily solar output compared to appliance demand</span>
+                    </div>
+
+                    <div class="balance-track">
+                        <div class="balance-fill"
+                             th:style="'width:' + ${#numbers.formatDecimal(selectedBuilding.solarCoveragePercent(), 1, 2)} + '%'"></div>
+                    </div>
+                    <p class="balance-copy">
+                        Solar production covers
+                        <strong th:text="${#numbers.formatDecimal(selectedBuilding.solarCoveragePercent(), 1, 2)} + '%'">0%</strong>
+                        of daily consumption.
+                    </p>
+                </section>
+
+                <section class="insights-panel">
+                    <div class="section-title-row">
+                        <h3>Sustainability Insights</h3>
+                        <span>Generated guidance based on the current energy profile</span>
+                    </div>
+                    <div class="insight-list">
+                        <article class="insight-card" th:each="insight : ${selectedBuilding.insights()}">
+                            <span class="insight-category" th:text="${insight.category()}">Efficiency</span>
+                            <p th:text="${insight.message()}">Recommendation text</p>
+                        </article>
+                    </div>
+                </section>
+
+                <div class="tables">
+                    <div>
+                        <h3>Appliance Loads</h3>
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Watts</th>
+                                <th>Hours/day</th>
+                                <th>kWh/day</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="appliance : ${selectedBuilding.appliances()}">
+                                <td th:text="${appliance.name()}">HVAC</td>
+                                <td th:text="${appliance.wattage()}">0</td>
+                                <td th:text="${appliance.dailyUsageHours()}">0</td>
+                                <td th:text="${#numbers.formatDecimal(appliance.dailyConsumptionKWh(), 1, 2)}">0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div>
+                        <h3>Solar Generation</h3>
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Panels</th>
+                                <th>Watt/panel</th>
+                                <th>Sun hrs</th>
+                                <th>kWh/day</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="solarPanel : ${selectedBuilding.solarPanels()}">
+                                <td th:text="${solarPanel.name()}">Roof Array</td>
+                                <td th:text="${solarPanel.numberOfPanels()}">0</td>
+                                <td th:text="${solarPanel.wattagePerPanel()}">0</td>
+                                <td th:text="${solarPanel.effectiveSunlightHours()}">0</td>
+                                <td th:text="${#numbers.formatDecimal(solarPanel.dailyProductionKWh(), 1, 2)}">0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>
